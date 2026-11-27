@@ -35,18 +35,22 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
+| <a name="input_database_availability_zone"></a> [database\_availability\_zone](#input\_database\_availability\_zone) | The AZ for the RDS instance | `string` | `null` | no |
 | <a name="input_database_backup_retention_period"></a> [database\_backup\_retention\_period](#input\_database\_backup\_retention\_period) | The retention period for the database backups in days | `number` | `35` | no |
 | <a name="input_database_ca_cert_identifier"></a> [database\_ca\_cert\_identifier](#input\_database\_ca\_cert\_identifier) | The CA certificate identifier if any | `string` | `null` | no |
 | <a name="input_database_cluster_instance_size"></a> [database\_cluster\_instance\_size](#input\_database\_cluster\_instance\_size) | Database instance size | `string` | `"db.t3.micro"` | no |
 | <a name="input_database_cluster_name"></a> [database\_cluster\_name](#input\_database\_cluster\_name) | The name of the database cluster | `string` | n/a | yes |
 | <a name="input_database_engine"></a> [database\_engine](#input\_database\_engine) | Database engine name | `string` | `"mysql"` | no |
 | <a name="input_database_engine_version"></a> [database\_engine\_version](#input\_database\_engine\_version) | Database engine version | `string` | `"8.0"` | no |
+| <a name="input_database_iops"></a> [database\_iops](#input\_database\_iops) | The amount of provisioned IOPS. Only valid for storage types io1, io2, and gp3 | `number` | `null` | no |
 | <a name="input_database_max_storage"></a> [database\_max\_storage](#input\_database\_max\_storage) | The maximum storage assigned to the database instance | `number` | `30` | no |
 | <a name="input_database_min_storage"></a> [database\_min\_storage](#input\_database\_min\_storage) | The minimum storage assigned to the database instance | `number` | `15` | no |
 | <a name="input_database_storage_alarm_alarm_actions"></a> [database\_storage\_alarm\_alarm\_actions](#input\_database\_storage\_alarm\_alarm\_actions) | List of ARNs of actions to execute when the RDS storage alarm is triggered | `list(string)` | `[]` | no |
 | <a name="input_database_storage_alarm_evaluation_periods"></a> [database\_storage\_alarm\_evaluation\_periods](#input\_database\_storage\_alarm\_evaluation\_periods) | The number of periods that need to violate the threshold before alarming | `number` | `1` | no |
 | <a name="input_database_storage_alarm_period"></a> [database\_storage\_alarm\_period](#input\_database\_storage\_alarm\_period) | Evaluation periods for the usage in seconds | `number` | `300` | no |
 | <a name="input_database_storage_alarm_threshold"></a> [database\_storage\_alarm\_threshold](#input\_database\_storage\_alarm\_threshold) | The threshold for database storage usage that triggers the alarm in bytes | `number` | `1000000000` | no |
+| <a name="input_database_storage_throughput"></a> [database\_storage\_throughput](#input\_database\_storage\_throughput) | The throughput in MiB/s for the database instance. Only valid for storage type gp3 | `number` | `null` | no |
+| <a name="input_database_storage_type"></a> [database\_storage\_type](#input\_database\_storage\_type) | The storage type for the database instance (for example: gp2, gp3, io1, io2) | `string` | `null` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | The AWS project environment. (for example: production, staging, development, etc.) | `string` | n/a | yes |
 | <a name="input_is_auto_major_version_upgrade_enabled"></a> [is\_auto\_major\_version\_upgrade\_enabled](#input\_is\_auto\_major\_version\_upgrade\_enabled) | Whether automatic major version upgrades are enabled | `bool` | `false` | no |
 | <a name="input_is_auto_minor_version_upgrade_enabled"></a> [is\_auto\_minor\_version\_upgrade\_enabled](#input\_is\_auto\_minor\_version\_upgrade\_enabled) | Whether automatic minor version upgrades are enabled | `bool` | `false` | no |
