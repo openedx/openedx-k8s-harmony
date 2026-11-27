@@ -69,3 +69,4 @@
 | <a name="output_vpc_arn"></a> [vpc\_arn](#output\_vpc\_arn) | The ARN of the VPC |
 | <a name="output_vpc_cidr_block"></a> [vpc\_cidr\_block](#output\_vpc\_cidr\_block) | The CIDR block of the VPC |
 | <a name="output_vpc_id"></a> [vpc\_id](#output\_vpc\_id) | The ID of the VPC |
+| <a name="output_worker_node_iam_role_name"></a> [worker\_node\_iam\_role\_name](#output\_worker\_node\_iam\_role\_name) | The name of the IAM role used by the worker node group |
