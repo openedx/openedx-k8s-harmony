@@ -138,6 +138,12 @@ module "eks" {
 
       post_bootstrap_user_data = local.post_bootstrap_user_data
 
+      metadata_options = {
+        http_endpoint               = "enabled"
+        http_tokens                 = "required"
+        http_put_response_hop_limit = var.worker_node_http_put_response_hop_limit
+      }
+
       block_device_mappings = {
         sda1 = {
           device_name = "/dev/sda1"

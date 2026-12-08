@@ -130,6 +130,16 @@ variable "worker_node_architecture" {
   default     = "amd64"
 }
 
+variable "worker_node_http_put_response_hop_limit" {
+  description = "The desired HTTP PUT response hop limit for instance metadata requests on the worker nodes. Valid values: 1-64"
+  type        = number
+  default     = 1
+  validation {
+    condition     = var.worker_node_http_put_response_hop_limit >= 1 && var.worker_node_http_put_response_hop_limit <= 64
+    error_message = "The value must be between 1 and 64."
+  }
+}
+
 variable "registry_credentials" {
   type        = string
   description = "Image registry credentials to be added to the node"
