@@ -119,7 +119,7 @@ module "eks" {
       ami_type                       = "AL2_x86_64"
       key_name                       = var.worker_node_ssh_key_name == "" ? null : var.worker_node_ssh_key_name
       name                           = var.worker_node_group_name
-      subnet_ids                     = var.subnet_ids
+      subnet_ids                     = var.worker_node_subnet_ids != null ? var.worker_node_subnet_ids : var.subnet_ids
       use_latest_ami_release_version = false
 
       # This will ensure the bootstrap user data is used to join the node

@@ -60,6 +60,7 @@
 | <a name="input_worker_node_groups_tags"></a> [worker\_node\_groups\_tags](#input\_worker\_node\_groups\_tags) | A map of tags to add to all node group resources | `map(string)` | `{}` | no |
 | <a name="input_worker_node_instance_types"></a> [worker\_node\_instance\_types](#input\_worker\_node\_instance\_types) | EC2 Instance type for the nodes | `list(string)` | n/a | yes |
 | <a name="input_worker_node_ssh_key_name"></a> [worker\_node\_ssh\_key\_name](#input\_worker\_node\_ssh\_key\_name) | Name of an existing EC2 key pair used to SSH to the worker nodes | `string` | `null` | no |
+| <a name="input_worker_node_subnet_ids"></a> [worker\_node\_subnet\_ids](#input\_worker\_node\_subnet\_ids) | List of subnet IDs to launch worker nodes in. Defaults to subnet\_ids if not specified. | `list(string)` | `null` | no |
 
 ## Outputs
 

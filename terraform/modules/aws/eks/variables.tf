@@ -59,6 +59,12 @@ variable "control_plane_subnet_ids" {
   description = "Subnet IDs for the EKS control plane. Defaults to subnet_ids. Set this when an existing cluster cannot add availability zones."
 }
 
+variable "worker_node_subnet_ids" {
+  description = "List of subnet IDs to launch worker nodes in. Defaults to subnet_ids if not specified."
+  type        = list(string)
+  default     = null
+}
+
 variable "worker_node_instance_types" {
   type        = list(string)
   description = "EC2 Instance type for the nodes"
