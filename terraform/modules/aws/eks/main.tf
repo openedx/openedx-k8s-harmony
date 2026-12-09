@@ -164,6 +164,7 @@ module "ebs_csi_irsa_role" {
 
   name                  = "ebs-csi-controller-${var.cluster_name}"
   use_name_prefix       = false
+  policy_name           = "ebs-csi-controller-${var.cluster_name}"
   attach_ebs_csi_policy = true
   tags                  = var.tags
 
@@ -184,6 +185,7 @@ module "cluster_autoscaler_irsa_role" {
 
   name                             = "cluster-autoscaler-${module.eks.cluster_name}"
   use_name_prefix                  = false
+  policy_name                      = "cluster-autoscaler-${module.eks.cluster_name}"
   attach_cluster_autoscaler_policy = true
   cluster_autoscaler_cluster_names = [module.eks.cluster_name]
   tags                             = var.tags
