@@ -167,6 +167,12 @@ variable "ami_id" {
   default     = ""
 }
 
+variable "freeze_worker_node_ami" {
+  description = "Keep the AMI currently used by the worker nodes instead of upgrading to the latest Ubuntu EKS AMI. Useful for applying other changes without waiting for the nodes to be replaced. Ignored when `ami_id` is set. Requires an existing worker node group."
+  type        = bool
+  default     = false
+}
+
 variable "iam_role_use_name_prefix" {
   description = "Determinate if it is necessary to create an iam role prefix for the cluster"
   type        = bool

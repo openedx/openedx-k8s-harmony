@@ -23,11 +23,26 @@ locals {
   )
 
   control_plane_subnet_ids = var.control_plane_subnet_ids != null ? var.control_plane_subnet_ids : var.subnet_ids
+
+  # Freezing only makes sense when the AMI is not pinned explicitly via `ami_id`.
+  freeze_worker_node_ami = var.freeze_worker_node_ami && var.ami_id == ""
+
+  # The node group is created with a name prefix, so its full name is not known upfront.
+  current_worker_node_group_names = local.freeze_worker_node_ami ? [
+    for name in data.aws_eks_node_groups.current[0].names : name
+    if startswith(name, "${var.worker_node_group_name}-")
+  ] : []
+
+  worker_node_ami_id = (
+    var.ami_id != "" ? var.ami_id :
+    local.freeze_worker_node_ami ? data.aws_launch_template.current_worker[0].image_id :
+    data.aws_ami.latest_ubuntu_eks[0].id
+  )
 }
 
 data "aws_ami" "latest_ubuntu_eks" {
-  # If a custom AMI is provided, do not fetch the latest Ubuntu EKS AMI
-  count = var.ami_id == "" ? 1 : 0
+  # If a custom AMI is provided or the current one is frozen, do not fetch the latest Ubuntu EKS AMI
+  count = var.ami_id == "" && !local.freeze_worker_node_ami ? 1 : 0
 
   most_recent = true
   owners      = ["099720109477"] # Canonical
@@ -36,6 +51,35 @@ data "aws_ami" "latest_ubuntu_eks" {
     name   = "name"
     values = ["ubuntu-eks/k8s_${var.kubernetes_version}/images/hvm-ssd-gp3/ubuntu-${var.ubuntu_version}-${var.worker_node_architecture}-server-*"]
   }
+}
+
+# When the AMI is frozen, read the AMI from the launch template currently used by the worker node group
+# to avoid rolling out new nodes when a newer AMI is released.
+data "aws_eks_node_groups" "current" {
+  count = local.freeze_worker_node_ami ? 1 : 0
+
+  cluster_name = var.cluster_name
+}
+
+data "aws_eks_node_group" "current_worker" {
+  count = local.freeze_worker_node_ami ? 1 : 0
+
+  cluster_name    = var.cluster_name
+  node_group_name = one(local.current_worker_node_group_names)
+
+  lifecycle {
+    precondition {
+      condition     = length(local.current_worker_node_group_names) == 1
+      error_message = "Cannot freeze the worker node AMI: expected exactly one node group named \"${var.worker_node_group_name}-*\" in the \"${var.cluster_name}\" cluster, found ${length(local.current_worker_node_group_names)}. Disable `freeze_worker_node_ami` (e.g., when creating the cluster)."
+    }
+  }
+}
+
+data "aws_launch_template" "current_worker" {
+  count = local.freeze_worker_node_ami ? 1 : 0
+
+  # The module updates the default version of the launch template, so the latest version is the one in use.
+  id = data.aws_eks_node_group.current_worker[0].launch_template[0].id
 }
 
 data "aws_vpc" "main" {
@@ -115,7 +159,7 @@ module "eks" {
 
   eks_managed_node_groups = {
     ubuntu_worker = {
-      ami_id                         = var.ami_id != "" ? var.ami_id : data.aws_ami.latest_ubuntu_eks[0].id
+      ami_id                         = local.worker_node_ami_id
       ami_type                       = "AL2_x86_64"
       key_name                       = var.worker_node_ssh_key_name == "" ? null : var.worker_node_ssh_key_name
       name                           = var.worker_node_group_name
