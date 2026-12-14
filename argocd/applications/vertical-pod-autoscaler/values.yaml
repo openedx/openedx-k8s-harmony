@@ -1,0 +1,2 @@
+admissionController:
+  replicaCount: 1

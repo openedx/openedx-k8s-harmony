@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: traefik
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: harmony
+
+  sources:
+    - repoURL: https://github.com/openedx/openedx-k8s-harmony.git
+      targetRevision: main
+      ref: harmony
+
+    - repoURL: ghcr.io/traefik/helm
+      chart: traefik
+      targetRevision: 41.2.0
+      helm:
+        valueFiles:
+          - $harmony/argocd/applications/traefik/values.yaml
+
+    - repoURL: https://github.com/openedx/openedx-k8s-harmony.git
+      targetRevision: main
+      path: argocd/applications/traefik/extras
+      helm:
+        values: |
+          host: ""
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: traefik
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

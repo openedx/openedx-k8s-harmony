@@ -1,0 +1,7 @@
+apiVersion: v2
+name: opensearch-secrets
+description: TLS certificates and the admin user for the shared OpenSearch cluster.
+type: application
+version: 0.1.0
+# renovate: datasource=helm depName=opensearch registryUrl=https://opensearch-project.github.io/helm-charts
+appVersion: "2.13.3"

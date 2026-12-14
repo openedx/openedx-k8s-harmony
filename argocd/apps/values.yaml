@@ -1,0 +1,313 @@
+# Catalog of Harmony Applications.
+#
+# Every app is off by default. A cluster values file enables the ones it wants
+# and may set chartVersionOverride when it needs a hotfix without a new pin.
+
+harmony:
+  repoURL: https://github.com/openedx/openedx-k8s-harmony.git
+  targetRevision: main
+
+cluster:
+  # Private repository Argo CD reads for value overlays. Empty skips those sources.
+  repoURL: ""
+  targetRevision: main
+
+# ClusterIssuer spec.acme.email. Empty omits the field.
+notificationEmail: ""
+
+# Optional host for the Traefik echo Ingress. Empty accepts any host.
+echoHost: ""
+
+# karpenter.sh/discovery value on the AWSNodeTemplate. Empty leaves it blank.
+karpenterDiscovery: ""
+
+project:
+  name: harmony
+  description: Shared services for Open edX instances hosted on this cluster
+  extraSourceRepos: []
+  sourceRepos:
+    - https://github.com/openedx/openedx-k8s-harmony.git
+    - https://argoproj.github.io/argo-helm
+    - https://ghcr.io/traefik/helm
+    - https://charts.jetstack.io
+    - https://kubernetes-sigs.github.io/metrics-server/
+    - https://cowboysysop.github.io/charts/
+    - https://helm.elastic.co
+    - https://opensearch-project.github.io/helm-charts
+    - public.ecr.aws/karpenter
+    - https://prometheus-community.github.io/helm-charts
+    - https://kubernetes-sigs.github.io/headlamp/
+    - https://vmware-tanzu.github.io/helm-charts
+    - https://helm.vector.dev
+  destinations:
+    - namespace: "*"
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"
+
+apps:
+  argocd:
+    enabled: false
+    namespace: argocd
+    chartRepo: https://argoproj.github.io/argo-helm
+    chart: argo-cd
+    chartVersion: "10.9.2"
+    valueFile: argocd/applications/argocd/values.yaml
+    clusterValueFile: ""
+    releaseName: ""
+    extrasPath: ""
+    automated: false
+    prune: false
+    selfHeal: true
+    createNamespace: false
+    serverSideApply: false
+    respectIgnoreDifferences: true
+    finalizer: false
+    # Admin password and the Dex client secret are applied out of band.
+    ignoreDifferences:
+      - group: ""
+        kind: Secret
+        name: argocd-secret
+        jsonPointers:
+          - /data/admin.password
+          - /data/admin.passwordMtime
+          - /data/dex.github.clientSecret
+
+  traefik:
+    enabled: false
+    namespace: traefik
+    chartRepo: ghcr.io/traefik/helm
+    chart: traefik
+    chartVersion: "41.2.0"
+    valueFile: argocd/applications/traefik/values.yaml
+    clusterValueFile: ""
+    releaseName: ""
+    extrasPath: argocd/applications/traefik/extras
+    automated: true
+    prune: true
+    selfHeal: true
+    createNamespace: true
+    serverSideApply: true
+    respectIgnoreDifferences: false
+    finalizer: true
+    ignoreDifferences: []
+
+  cert-manager:
+    enabled: false
+    namespace: cert-manager
+    chartRepo: https://charts.jetstack.io
+    chart: cert-manager
+    chartVersion: v1.21.1
+    valueFile: argocd/applications/cert-manager/values.yaml
+    clusterValueFile: ""
+    releaseName: ""
+    extrasPath: argocd/applications/cert-manager/extras
+    automated: true
+    prune: true
+    selfHeal: true
+    createNamespace: true
+    serverSideApply: true
+    respectIgnoreDifferences: false
+    finalizer: true
+    ignoreDifferences: []
+
+  metrics-server:
+    enabled: false
+    namespace: metrics-server
+    chartRepo: https://kubernetes-sigs.github.io/metrics-server/
+    chart: metrics-server
+    chartVersion: "3.13.1"
+    valueFile: argocd/applications/metrics-server/values.yaml
+    clusterValueFile: ""
+    releaseName: ""
+    extrasPath: ""
+    automated: true
+    prune: true
+    selfHeal: true
+    createNamespace: true
+    serverSideApply: true
+    respectIgnoreDifferences: false
+    finalizer: true
+    ignoreDifferences: []
+
+  vertical-pod-autoscaler:
+    enabled: false
+    namespace: vertical-pod-autoscaler
+    chartRepo: https://cowboysysop.github.io/charts/
+    chart: vertical-pod-autoscaler
+    chartVersion: "11.1.1"
+    valueFile: argocd/applications/vertical-pod-autoscaler/values.yaml
+    clusterValueFile: ""
+    releaseName: ""
+    extrasPath: ""
+    automated: true
+    prune: true
+    selfHeal: true
+    createNamespace: true
+    serverSideApply: true
+    respectIgnoreDifferences: false
+    finalizer: true
+    ignoreDifferences: []
+
+  elasticsearch:
+    enabled: false
+    namespace: elasticsearch
+    chartRepo: https://helm.elastic.co
+    chart: elasticsearch
+    chartVersion: "8.5.1"
+    valueFile: argocd/applications/elasticsearch/values.yaml
+    clusterValueFile: ""
+    releaseName: elasticsearch
+    extrasPath: ""
+    extraHelm:
+      path: argocd/applications/elasticsearch/chart
+      releaseName: elasticsearch-secrets
+    automated: true
+    prune: true
+    selfHeal: true
+    createNamespace: true
+    serverSideApply: true
+    respectIgnoreDifferences: true
+    finalizer: true
+    ignoreDifferences:
+      - group: ""
+        kind: Secret
+        name: elasticsearch-credentials
+        jsonPointers:
+          - /data
+      - group: ""
+        kind: Secret
+        name: search-cluster-certificates-elasticsearch
+        jsonPointers:
+          - /data
+
+  opensearch:
+    enabled: false
+    namespace: opensearch
+    chartRepo: https://opensearch-project.github.io/helm-charts
+    chart: opensearch
+    chartVersion: "2.13.3"
+    valueFile: argocd/applications/opensearch/values.yaml
+    clusterValueFile: ""
+    releaseName: opensearch
+    extrasPath: ""
+    extraHelm:
+      path: argocd/applications/opensearch/chart
+      releaseName: opensearch-secrets
+    automated: true
+    prune: true
+    selfHeal: true
+    createNamespace: true
+    serverSideApply: true
+    respectIgnoreDifferences: true
+    finalizer: true
+    ignoreDifferences:
+      - group: ""
+        kind: Secret
+        name: opensearch-credentials
+        jsonPointers:
+          - /data
+      - group: ""
+        kind: Secret
+        name: search-cluster-certificates-opensearch
+        jsonPointers:
+          - /data
+
+  karpenter:
+    enabled: false
+    namespace: karpenter
+    chartRepo: public.ecr.aws/karpenter
+    chart: karpenter
+    chartVersion: "1.0.8"
+    valueFile: argocd/applications/karpenter/values.yaml
+    clusterValueFile: ""
+    releaseName: ""
+    extrasPath: argocd/applications/karpenter/extras
+    automated: true
+    prune: true
+    selfHeal: true
+    createNamespace: true
+    serverSideApply: true
+    respectIgnoreDifferences: false
+    finalizer: true
+    ignoreDifferences: []
+
+  kube-prometheus-stack:
+    enabled: false
+    namespace: kube-prometheus-stack
+    chartRepo: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    chartVersion: "88.2.0"
+    valueFile: argocd/applications/kube-prometheus-stack/values.yaml
+    clusterValueFile: ""
+    releaseName: ""
+    extrasPath: ""
+    automated: true
+    prune: true
+    selfHeal: true
+    createNamespace: true
+    serverSideApply: true
+    respectIgnoreDifferences: false
+    finalizer: true
+    ignoreDifferences: []
+
+  headlamp:
+    enabled: false
+    namespace: headlamp
+    chartRepo: https://kubernetes-sigs.github.io/headlamp/
+    chart: headlamp
+    chartVersion: "0.44.0"
+    valueFile: argocd/applications/headlamp/values.yaml
+    clusterValueFile: ""
+    releaseName: ""
+    extrasPath: ""
+    automated: true
+    prune: true
+    selfHeal: true
+    createNamespace: true
+    serverSideApply: true
+    respectIgnoreDifferences: false
+    finalizer: true
+    ignoreDifferences: []
+
+  velero:
+    enabled: false
+    namespace: velero
+    chartRepo: https://vmware-tanzu.github.io/helm-charts
+    chart: velero
+    chartVersion: "12.2.0"
+    valueFile: argocd/applications/velero/values.yaml
+    clusterValueFile: ""
+    releaseName: ""
+    extrasPath: ""
+    automated: true
+    prune: true
+    selfHeal: true
+    createNamespace: true
+    serverSideApply: true
+    respectIgnoreDifferences: false
+    finalizer: true
+    ignoreDifferences: []
+
+  vector:
+    enabled: false
+    namespace: vector
+    chartRepo: https://helm.vector.dev
+    chart: vector
+    chartVersion: "0.57.0"
+    valueFile: argocd/applications/vector/values.yaml
+    clusterValueFile: ""
+    releaseName: ""
+    extrasPath: ""
+    automated: true
+    prune: true
+    selfHeal: true
+    createNamespace: true
+    serverSideApply: true
+    respectIgnoreDifferences: false
+    finalizer: true
+    ignoreDifferences: []

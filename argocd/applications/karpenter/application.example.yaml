@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: karpenter
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: harmony
+
+  sources:
+    - repoURL: https://github.com/openedx/openedx-k8s-harmony.git
+      targetRevision: main
+      ref: harmony
+
+    - repoURL: public.ecr.aws/karpenter
+      chart: karpenter
+      targetRevision: 1.0.8
+      helm:
+        valueFiles:
+          - $harmony/argocd/applications/karpenter/values.yaml
+
+    - repoURL: https://github.com/openedx/openedx-k8s-harmony.git
+      targetRevision: main
+      path: argocd/applications/karpenter/extras
+      helm:
+        values: |
+          discovery: ""
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: karpenter
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

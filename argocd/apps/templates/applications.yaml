@@ -1,0 +1,79 @@
+{{- range $name, $app := .Values.apps }}
+{{- if $app.enabled }}
+{{- $useClusterValues := and $.Values.cluster.repoURL $app.clusterValueFile }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ $name | quote }}
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  {{- if $app.finalizer }}
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  {{- end }}
+spec:
+  project: {{ $.Values.project.name | quote }}
+  sources:
+    - repoURL: {{ $.Values.harmony.repoURL | quote }}
+      targetRevision: {{ $.Values.harmony.targetRevision | quote }}
+      ref: harmony
+    {{- if $useClusterValues }}
+    - repoURL: {{ $.Values.cluster.repoURL | quote }}
+      targetRevision: {{ $.Values.cluster.targetRevision | quote }}
+      ref: cluster
+    {{- end }}
+    - repoURL: {{ $app.chartRepo | quote }}
+      chart: {{ $app.chart | quote }}
+      targetRevision: {{ $app.chartVersionOverride | default $app.chartVersion | quote }}
+      helm:
+        {{- if $app.releaseName }}
+        releaseName: {{ $app.releaseName | quote }}
+        {{- end }}
+        valueFiles:
+          - {{ printf "$harmony/%s" $app.valueFile | quote }}
+          {{- if $useClusterValues }}
+          - {{ printf "$cluster/%s" $app.clusterValueFile | quote }}
+          {{- end }}
+    {{- if $app.extraHelm }}
+    - repoURL: {{ $.Values.harmony.repoURL | quote }}
+      targetRevision: {{ $.Values.harmony.targetRevision | quote }}
+      path: {{ $app.extraHelm.path | quote }}
+      helm:
+        releaseName: {{ $app.extraHelm.releaseName | quote }}
+    {{- end }}
+    {{- if $app.extrasPath }}
+    - repoURL: {{ $.Values.harmony.repoURL | quote }}
+      targetRevision: {{ $.Values.harmony.targetRevision | quote }}
+      path: {{ $app.extrasPath | quote }}
+      helm:
+        values: |
+          {{- include "harmony-apps.extrasValues" (dict "name" $name "root" $) | nindent 10 }}
+    {{- end }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ $app.namespace | quote }}
+  {{- if $app.ignoreDifferences }}
+  ignoreDifferences:
+    {{- toYaml $app.ignoreDifferences | nindent 4 }}
+  {{- end }}
+  syncPolicy:
+    automated:
+      enabled: {{ $app.automated }}
+      prune: {{ $app.prune }}
+      selfHeal: {{ $app.selfHeal }}
+    {{- if or $app.createNamespace $app.serverSideApply $app.respectIgnoreDifferences }}
+    syncOptions:
+      {{- if $app.createNamespace }}
+      - CreateNamespace=true
+      {{- end }}
+      {{- if $app.serverSideApply }}
+      - ServerSideApply=true
+      {{- end }}
+      {{- if $app.respectIgnoreDifferences }}
+      - RespectIgnoreDifferences=true
+      {{- end }}
+    {{- end }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,7 @@
+apiVersion: v2
+name: traefik-extras
+description: Echo service used to check the shared ingress controller
+type: application
+version: 0.1.0
+# renovate: datasource=docker depName=traefik packageName=ghcr.io/traefik/helm/traefik versioning=helm
+appVersion: "41.2.0"

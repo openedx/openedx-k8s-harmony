@@ -1,0 +1,7 @@
+ingressClass:
+  isDefaultClass: true
+  name: "traefik"
+providers:
+  kubernetesIngressNGINX:
+    enabled: true
+    ingressClassByName: true

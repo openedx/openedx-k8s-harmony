@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: {{ .Values.project.name | quote }}
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  description: {{ .Values.project.description | quote }}
+  sourceRepos:
+    {{- $repos := concat .Values.project.sourceRepos .Values.project.extraSourceRepos }}
+    {{- if .Values.cluster.repoURL }}
+    {{- $repos = append $repos .Values.cluster.repoURL }}
+    {{- end }}
+    {{- range $repos | uniq }}
+    - {{ . | quote }}
+    {{- end }}
+  destinations:
+    {{- toYaml .Values.project.destinations | nindent 4 }}
+  clusterResourceWhitelist:
+    {{- toYaml .Values.project.clusterResourceWhitelist | nindent 4 }}
+  namespaceResourceWhitelist:
+    {{- toYaml .Values.project.namespaceResourceWhitelist | nindent 4 }}

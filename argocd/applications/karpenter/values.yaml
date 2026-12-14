@@ -1,0 +1,13 @@
+serviceAccount:
+  name: "karpenter"
+  annotations:
+    eks.amazonaws.com/role-arn: ""
+settings:
+  aws:
+    clusterName: ""
+    # If not set, will be discovered during startup (EKS only). From version 0.25.0
+    # Karpenter helm chart allows the discovery of the cluster endpoint. More details in
+    # https://github.com/aws/karpenter/blob/main/website/content/en/docs/upgrade-guide.md#upgrading-to-v0250
+    # clusterEndpoint: ""
+    defaultInstanceProfile: ""
+    interruptionQueueName: ""

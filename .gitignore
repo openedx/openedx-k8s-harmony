@@ -1,6 +1,10 @@
 # Chart dependencies
 /charts/*/charts
-.DS_Store
+
+# Ignore copied ArgoCD Application manifests
+argocd/applications/*/application.yaml
+
+# Terraform
 infra-*/kubeconfig
 infra-*/terraform.tfstate
 infra-*/terraform.tfstate*
@@ -11,6 +15,11 @@ infra-*/secrets.auto.tfvars
 *terraform.lock.*
 .terraform
 *secrets.auto.tfvars
+
+# Miscellaneous
+.DS_Store
 my-notes
+
+# Virtual environments
 **/env/
 **/venv/

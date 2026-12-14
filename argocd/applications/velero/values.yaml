@@ -1,0 +1,47 @@
+configuration:
+  backupStorageLocation:
+    - name: "velero-backup-harmony"
+      provider: aws
+      bucket: ""  # unique name of the bucket
+      default: true
+      config:
+        s3Url: "" # the endpoint can be any S3 compatible storage
+        region: "" # the region of the bucket
+        # Non-AWS S3 (DigitalOcean Spaces, UpCloud, and other S3-compatible
+        # stores) must set checksumAlgorithm to "". The AWS plugin defaults
+        # to CRC32, which those stores reject. Leave it unset for Amazon S3.
+
+  # Empty unless the cloud has a Velero volume snapshot plugin.
+  # An item with an empty provider is rejected by the API.
+  volumeSnapshotLocation: []
+
+credentials:
+  secretContents:
+    cloud: |
+      [default]
+      aws_access_key_id=""     # AWS access key ID
+      aws_secret_access_key="" # AWS secret access key
+
+initContainers:
+  - name: velero-plugin-for-aws
+    image: velero/velero-plugin-for-aws:v1.14.4
+    volumeMounts:
+      - mountPath: /target
+        name: plugins
+
+schedules:
+  hourly-backup:
+    disabled: false
+    schedule: "30 */1 * * *"
+    template:
+      ttl: "24h"
+  daily-backup:
+    disabled: false
+    schedule: "0 6 * * *"
+    template:
+      ttl: "168h"
+  weekly-backup:
+    disabled: false
+    schedule: "59 23 * * 0"
+    template:
+      ttl: "720h"

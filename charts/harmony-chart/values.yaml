@@ -70,6 +70,12 @@ elasticsearch:
   # Authentication is only available in https
   protocol: https
 
+  # Disable the chart's built-in credentials Secret so we can use our own
+  # elasticsearch-credentials Secret via extraEnvs (avoids duplicate
+  # ELASTIC_PASSWORD env vars that break server-side apply).
+  secret:
+    enabled: false
+
   # This secret will contain the http certificates.
   secretMounts:
     - name: elasticsearch-certificates
