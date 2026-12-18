@@ -1,0 +1,7 @@
+apiVersion: v2
+name: elasticsearch-secrets
+description: TLS certificates and the elastic user password for the shared Elasticsearch cluster.
+type: application
+version: 0.1.0
+# renovate: datasource=helm depName=elasticsearch registryUrl=https://helm.elastic.co
+appVersion: "8.5.1"

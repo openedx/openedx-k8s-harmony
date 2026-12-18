@@ -1,0 +1,7 @@
+apiVersion: v2
+name: karpenter-extras
+description: Karpenter Provisioner and AWSNodeTemplate
+type: application
+version: 0.1.0
+# renovate: datasource=docker depName=karpenter packageName=public.ecr.aws/karpenter/karpenter versioning=helm
+appVersion: "1.0.8"

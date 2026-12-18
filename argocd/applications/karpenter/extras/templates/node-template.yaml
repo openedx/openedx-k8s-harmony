@@ -1,0 +1,13 @@
+apiVersion: karpenter.k8s.aws/v1alpha1
+kind: AWSNodeTemplate
+metadata:
+  name: default
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  subnetSelector:
+    karpenter.sh/discovery: {{ .Values.discovery | quote }}
+  securityGroupSelector:
+    karpenter.sh/discovery: {{ .Values.discovery | quote }}
+  tags:
+    karpenter.sh/discovery: {{ .Values.discovery | quote }}

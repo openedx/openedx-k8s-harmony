@@ -1,0 +1,68 @@
+# If no storage is defined, the Prometheus and Grafana data is stored on
+# empheral storage. You can find more information about storages in the
+# Prometheus operator user guides: https://github.com/prometheus-operator/prometheus-operator/blob/main/Documentation/user-guides/storage.md
+#
+# - To make Grafana persistent, you may want to set Grafana storage as shown in https://github.com/prometheus-community/helm-charts/blob/main/charts/kube-prometheus-stack/values.yaml#L999-L1009
+# - To set Prometheus storage, you can see the example storage spec at https://github.com/prometheus-community/helm-charts/blob/main/charts/kube-prometheus-stack/values.yaml#L3557-L3570
+kubeStateMetrics:
+  enabled: true
+
+nodeExporter:
+  enabled: true
+
+prometheus:
+  enabled: true
+
+  prometheusSpec:
+    resources:
+      requests:
+        cpu: "200m"
+        memory: "450Mi"
+
+alertmanager:
+  enabled: true
+
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "50Mi"
+
+# Admin password is not pre-generated, because it is not picked up by the
+# grafana pod yet -- this is a bug on their end. For more information, visit:
+# https://github.com/prometheus-community/helm-charts/issues/3679
+grafana:
+  enabled: false
+
+  ingress:
+    enabled: false
+
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+        - name: 'default'
+          orgId: 1
+          folder: ''
+          type: file
+          disableDeletion: false
+          editable: true
+          options:
+            path: /var/lib/grafana/dashboards/default
+
+  dashboards:
+    default:
+      kubernetes-views-global:
+        # url: https://grafana.com/api/dashboards/15757/revisions/31/download
+        gnetId: 15757
+        revision: 31
+        datasource: Prometheus
+
+  grafana.ini:
+    dashboards:
+      default_home_dashboard_path: /var/lib/grafana/dashboards/default/kubernetes-views-global.json
+
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi

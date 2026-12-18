@@ -1,0 +1,59 @@
+global:
+  domain: argocd.local
+
+crds:
+  install: true
+
+server:
+  replicas: 1
+
+  metrics:
+    enabled: true
+
+  service:
+    type: ClusterIP
+
+  ingress:
+    enabled: false
+
+  extraArgs:
+    - --insecure
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+repoServer:
+  replicas: 1
+
+  metrics:
+    enabled: true
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+controller:
+  replicas: 1
+
+  metrics:
+    enabled: true
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+redis:
+  enabled: true
+
+dex:
+  enabled: false
+
+applicationSet:
+  enabled: true
+
+notifications:
+  enabled: false

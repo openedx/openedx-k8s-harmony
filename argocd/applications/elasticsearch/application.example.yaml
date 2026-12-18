@@ -1,0 +1,54 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: elasticsearch
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: harmony
+
+  sources:
+    - repoURL: https://github.com/openedx/openedx-k8s-harmony.git
+      targetRevision: main
+      ref: harmony
+
+    - repoURL: https://helm.elastic.co
+      chart: elasticsearch
+      targetRevision: 8.5.1
+      helm:
+        releaseName: elasticsearch
+        valueFiles:
+          - $harmony/argocd/applications/elasticsearch/values.yaml
+
+    - repoURL: https://github.com/openedx/openedx-k8s-harmony.git
+      targetRevision: main
+      path: argocd/applications/elasticsearch/chart
+      helm:
+        releaseName: elasticsearch-secrets
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: elasticsearch
+
+  ignoreDifferences:
+    - group: ""
+      kind: Secret
+      name: elasticsearch-credentials
+      jsonPointers:
+        - /data
+    - group: ""
+      kind: Secret
+      name: search-cluster-certificates-elasticsearch
+      jsonPointers:
+        - /data
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true

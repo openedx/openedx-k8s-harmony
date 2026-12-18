@@ -1,0 +1,34 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: harmony
+  namespace: argocd
+spec:
+  description: Shared services for Open edX instances hosted on this cluster
+
+  sourceRepos:
+    - https://github.com/openedx/openedx-k8s-harmony.git
+    - https://argoproj.github.io/argo-helm
+    - ghcr.io/traefik/helm
+    - https://charts.jetstack.io
+    - https://kubernetes-sigs.github.io/metrics-server/
+    - https://cowboysysop.github.io/charts/
+    - https://helm.elastic.co
+    - https://opensearch-project.github.io/helm-charts
+    - public.ecr.aws/karpenter
+    - https://prometheus-community.github.io/helm-charts
+    - https://kubernetes-sigs.github.io/headlamp/
+    - https://vmware-tanzu.github.io/helm-charts
+    - https://helm.vector.dev
+
+  destinations:
+    - namespace: "*"
+      server: https://kubernetes.default.svc
+
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"

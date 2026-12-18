@@ -12,7 +12,67 @@
     "branchConcurrentLimit": 1,
     "recreateWhen": "always",
     "rebaseWhen": "behind-base-branch",
+    "argocd": {
+        "managerFilePatterns": [
+            "/^argocd/applications/.+/application\\.example\\.yaml$/"
+        ]
+    },
+    "customManagers": [
+        {
+            "customType": "regex",
+            "description": "HTTPS Helm chart pins in argocd/apps/values.yaml",
+            "managerFilePatterns": ["/^argocd/apps/values\\.yaml$/"],
+            "matchStrings": [
+                "chartRepo: (?<registryUrl>https:\\/\\/\\S+)\\n\\s+chart: (?<depName>\\S+)\\n\\s+chartVersion: [\"']?(?<currentValue>[^\"'\\s]+)[\"']?"
+            ],
+            "datasourceTemplate": "helm"
+        },
+        {
+            "customType": "regex",
+            "description": "OCI Helm chart pins in argocd/apps/values.yaml",
+            "managerFilePatterns": ["/^argocd/apps/values\\.yaml$/"],
+            "matchStrings": [
+                "chartRepo: (?<registryHost>(?:ghcr\\.io|public\\.ecr\\.aws)\\/\\S+)\\n\\s+chart: (?<depName>\\S+)\\n\\s+chartVersion: [\"']?(?<currentValue>[^\"'\\s]+)[\"']?"
+            ],
+            "datasourceTemplate": "docker",
+            "packageNameTemplate": "{{registryHost}}/{{depName}}",
+            "versioningTemplate": "helm"
+        },
+        {
+            "customType": "regex",
+            "description": "Helm chart versions in argocd/README.md Applications table",
+            "managerFilePatterns": ["/^argocd/README\\.md$/"],
+            "matchStrings": [
+                "<!-- renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: registryUrl=(?<registryUrl>\\S+))?(?: versioning=(?<versioning>\\S+))? -->`(?<currentValue>[^`]+)`"
+            ]
+        },
+        {
+            "customType": "regex",
+            "description": "Argo CD bootstrap chart version in argocd/README.md",
+            "managerFilePatterns": ["/^argocd/README\\.md$/"],
+            "matchStrings": [
+                "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: registryUrl=(?<registryUrl>\\S+))?(?: versioning=(?<versioning>\\S+))?\\n(?:.*\\n)*?\\s*--version (?<currentValue>\\S+)"
+            ]
+        },
+        {
+            "customType": "regex",
+            "description": "Upstream chart version mirrored in local Chart.yaml appVersion",
+            "managerFilePatterns": [
+                "/^argocd/applications/.+/extras/Chart\\.yaml$/",
+                "/^argocd/applications/.+/chart/Chart\\.yaml$/"
+            ],
+            "matchStrings": [
+                "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: registryUrl=(?<registryUrl>\\S+))?(?: versioning=(?<versioning>\\S+))?\\nappVersion: [\"']?(?<currentValue>[^\"'\\s]+)[\"']?"
+            ]
+        }
+    ],
     "packageRules": [
+        {
+            "description": "Do not update git branch refs used as Argo CD targetRevision",
+            "matchManagers": ["argocd"],
+            "matchCurrentValue": "main",
+            "enabled": false
+        },
         {
             "matchPackageNames": ["*"],
             "groupName": "all dependencies",

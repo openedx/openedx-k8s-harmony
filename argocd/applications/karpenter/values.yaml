@@ -1,0 +1,10 @@
+serviceAccount:
+  name: "karpenter"
+  annotations:
+    eks.amazonaws.com/role-arn: ""
+settings:
+  clusterName: ""
+  # If not set, will be discovered during startup (EKS only).
+  # clusterEndpoint: ""
+  # Name of the SQS interruption queue. Empty disables interruption handling.
+  interruptionQueue: ""

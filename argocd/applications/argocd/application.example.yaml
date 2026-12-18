@@ -1,0 +1,50 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd
+  namespace: argocd
+spec:
+  project: harmony
+
+  sources:
+    - repoURL: https://github.com/openedx/openedx-k8s-harmony.git
+      targetRevision: main
+      ref: harmony
+
+    - repoURL: https://argoproj.github.io/argo-helm
+      chart: argo-cd
+      targetRevision: 10.9.2
+      helm:
+        valueFiles:
+          - $harmony/argocd/applications/argocd/values.yaml
+
+    - repoURL: https://github.com/openedx/openedx-k8s-harmony.git
+      targetRevision: main
+      path: argocd/applications/argocd
+      directory:
+        recurse: true
+        exclude: "{application.yaml,application.example.yaml,values.yaml}"
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+
+  ignoreDifferences:
+    - group: ""
+      kind: Secret
+      name: argocd-secret
+      jsonPointers:
+        - /data/admin.password
+        - /data/admin.passwordMtime
+        - /data/dex.github.clientSecret
+
+  syncPolicy:
+    automated:
+      enabled: false
+      prune: false
+      selfHeal: true
+
+    syncOptions:
+      # The ApplicationSet CRD exceeds the client-side apply annotation limit.
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true

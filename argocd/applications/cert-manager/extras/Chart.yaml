@@ -1,0 +1,7 @@
+apiVersion: v2
+name: cert-manager-extras
+description: ClusterIssuer rendered with the cluster Let's Encrypt email
+type: application
+version: 0.1.0
+# renovate: datasource=helm depName=cert-manager registryUrl=https://charts.jetstack.io
+appVersion: "v1.21.1"
