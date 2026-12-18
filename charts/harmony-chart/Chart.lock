@@ -1,7 +1,7 @@
 dependencies:
 - name: traefik
   repository: oci://ghcr.io/traefik/helm
-  version: 41.2.0
+  version: 43.3.0
 - name: cert-manager
   repository: https://charts.jetstack.io
   version: v1.21.1
@@ -32,5 +32,5 @@ dependencies:
 - name: vector
   repository: https://helm.vector.dev
   version: 0.57.0
-digest: sha256:8d22726ba6e915160ad0fbb62489dea613d30b92b685842a5f47fb48d044ce52
-generated: "2026-09-29T11:40:14.853157+02:00"
+digest: sha256:d71a14a95c7bcc877a7dad634b1d22a4958d6217f3c84dee54d6b7539a8fb415
+generated: "2026-12-15T22:36:01.139756232+01:00"

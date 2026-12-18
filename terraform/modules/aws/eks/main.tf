@@ -23,19 +23,63 @@ locals {
   )
 
   control_plane_subnet_ids = var.control_plane_subnet_ids != null ? var.control_plane_subnet_ids : var.subnet_ids
+
+  # Freezing only makes sense when the AMI is not pinned explicitly via `ami_id`.
+  freeze_worker_node_ami = var.freeze_worker_node_ami && var.ami_id == ""
+
+  # The node group is created with a name prefix, so its full name is not known upfront.
+  current_worker_node_group_names = local.freeze_worker_node_ami ? [
+    for name in data.aws_eks_node_groups.current[0].names : name
+    if startswith(name, "${var.worker_node_group_name}-")
+  ] : []
+
+  worker_node_ami_id = (
+    var.ami_id != "" ? var.ami_id :
+    local.freeze_worker_node_ami ? data.aws_launch_template.current_worker[0].image_id :
+    data.aws_ami.latest_ubuntu_eks[0].id
+  )
 }
 
 data "aws_ami" "latest_ubuntu_eks" {
-  # If a custom AMI is provided, do not fetch the latest Ubuntu EKS AMI
-  count = var.ami_id == "" ? 1 : 0
+  # If a custom AMI is provided or the current one is frozen, do not fetch the latest Ubuntu EKS AMI
+  count = var.ami_id == "" && !local.freeze_worker_node_ami ? 1 : 0
 
   most_recent = true
   owners      = ["099720109477"] # Canonical
 
   filter {
     name   = "name"
-    values = ["ubuntu-eks/k8s_${var.kubernetes_version}/images/hvm-ssd*/ubuntu-${var.ubuntu_version}-amd64-server-*"]
+    values = ["ubuntu-eks/k8s_${var.kubernetes_version}/images/hvm-ssd-gp3/ubuntu-${var.ubuntu_version}-${var.worker_node_architecture}-server-*"]
   }
+}
+
+# When the AMI is frozen, read the AMI from the launch template currently used by the worker node group
+# to avoid rolling out new nodes when a newer AMI is released.
+data "aws_eks_node_groups" "current" {
+  count = local.freeze_worker_node_ami ? 1 : 0
+
+  cluster_name = var.cluster_name
+}
+
+data "aws_eks_node_group" "current_worker" {
+  count = local.freeze_worker_node_ami ? 1 : 0
+
+  cluster_name    = var.cluster_name
+  node_group_name = one(local.current_worker_node_group_names)
+
+  lifecycle {
+    precondition {
+      condition     = length(local.current_worker_node_group_names) == 1
+      error_message = "Cannot freeze the worker node AMI: expected exactly one node group named \"${var.worker_node_group_name}-*\" in the \"${var.cluster_name}\" cluster, found ${length(local.current_worker_node_group_names)}. Disable `freeze_worker_node_ami` (e.g., when creating the cluster)."
+    }
+  }
+}
+
+data "aws_launch_template" "current_worker" {
+  count = local.freeze_worker_node_ami ? 1 : 0
+
+  # The module updates the default version of the launch template, so the latest version is the one in use.
+  id = data.aws_eks_node_group.current_worker[0].launch_template[0].id
 }
 
 data "aws_vpc" "main" {
@@ -55,6 +99,7 @@ module "eks" {
   endpoint_public_access                   = true
   enable_irsa                              = true
   enable_cluster_creator_admin_permissions = true
+  access_entries                           = var.access_entries
   cluster_tags                             = var.cluster_tags
   tags                                     = var.tags
 
@@ -91,20 +136,11 @@ module "eks" {
       cidr_blocks = concat([data.aws_vpc.main.cidr_block], var.worker_node_extra_ssh_cidrs)
     }
 
-    node_to_node_http = {
-      description = "Node to node HTTP for pods listening on port 80"
-      protocol    = "tcp"
-      from_port   = 80
-      to_port     = 80
-      type        = "ingress"
-      self        = true
-    }
-
-    node_to_node_https = {
-      description = "Node to node HTTPS for pods listening on port 443"
-      protocol    = "tcp"
-      from_port   = 443
-      to_port     = 443
+    ingress_self_all = {
+      description = "Node to node all ports/protocols"
+      protocol    = "-1"
+      from_port   = 0
+      to_port     = 0
       type        = "ingress"
       self        = true
     }
@@ -123,11 +159,11 @@ module "eks" {
 
   eks_managed_node_groups = {
     ubuntu_worker = {
-      ami_id                         = var.ami_id != "" ? var.ami_id : data.aws_ami.latest_ubuntu_eks[0].id
+      ami_id                         = local.worker_node_ami_id
       ami_type                       = "AL2_x86_64"
       key_name                       = var.worker_node_ssh_key_name == "" ? null : var.worker_node_ssh_key_name
       name                           = var.worker_node_group_name
-      subnet_ids                     = var.subnet_ids
+      subnet_ids                     = var.worker_node_subnet_ids != null ? var.worker_node_subnet_ids : var.subnet_ids
       use_latest_ami_release_version = false
 
       # This will ensure the bootstrap user data is used to join the node
@@ -145,6 +181,12 @@ module "eks" {
       create_security_group = false
 
       post_bootstrap_user_data = local.post_bootstrap_user_data
+
+      metadata_options = {
+        http_endpoint               = "enabled"
+        http_tokens                 = "required"
+        http_put_response_hop_limit = var.worker_node_http_put_response_hop_limit
+      }
 
       block_device_mappings = {
         sda1 = {
@@ -166,6 +208,7 @@ module "ebs_csi_irsa_role" {
 
   name                  = "ebs-csi-controller-${var.cluster_name}"
   use_name_prefix       = false
+  policy_name           = "ebs-csi-controller-${var.cluster_name}"
   attach_ebs_csi_policy = true
   tags                  = var.tags
 
@@ -186,6 +229,7 @@ module "cluster_autoscaler_irsa_role" {
 
   name                             = "cluster-autoscaler-${module.eks.cluster_name}"
   use_name_prefix                  = false
+  policy_name                      = "cluster-autoscaler-${module.eks.cluster_name}"
   attach_cluster_autoscaler_policy = true
   cluster_autoscaler_cluster_names = [module.eks.cluster_name]
   tags                             = var.tags

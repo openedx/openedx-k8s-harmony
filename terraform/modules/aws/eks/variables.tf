@@ -59,6 +59,12 @@ variable "control_plane_subnet_ids" {
   description = "Subnet IDs for the EKS control plane. Defaults to subnet_ids. Set this when an existing cluster cannot add availability zones."
 }
 
+variable "worker_node_subnet_ids" {
+  description = "List of subnet IDs to launch worker nodes in. Defaults to subnet_ids if not specified."
+  type        = list(string)
+  default     = null
+}
+
 variable "worker_node_instance_types" {
   type        = list(string)
   description = "EC2 Instance type for the nodes"
@@ -118,6 +124,22 @@ variable "worker_node_capacity_type" {
   default     = "ON_DEMAND"
 }
 
+variable "worker_node_architecture" {
+  description = "CPU architecture of the worker nodes. Valid values: `amd64`, `arm64`"
+  type        = string
+  default     = "amd64"
+}
+
+variable "worker_node_http_put_response_hop_limit" {
+  description = "The desired HTTP PUT response hop limit for instance metadata requests on the worker nodes. Valid values: 1-64"
+  type        = number
+  default     = 1
+  validation {
+    condition     = var.worker_node_http_put_response_hop_limit >= 1 && var.worker_node_http_put_response_hop_limit <= 64
+    error_message = "The value must be between 1 and 64."
+  }
+}
+
 variable "registry_credentials" {
   type        = string
   description = "Image registry credentials to be added to the node"
@@ -145,6 +167,12 @@ variable "ami_id" {
   default     = ""
 }
 
+variable "freeze_worker_node_ami" {
+  description = "Keep the AMI currently used by the worker nodes instead of upgrading to the latest Ubuntu EKS AMI. Useful for applying other changes without waiting for the nodes to be replaced. Ignored when `ami_id` is set. Requires an existing worker node group."
+  type        = bool
+  default     = false
+}
+
 variable "iam_role_use_name_prefix" {
   description = "Determinate if it is necessary to create an iam role prefix for the cluster"
   type        = bool
@@ -161,4 +189,10 @@ variable "post_bootstrap_user_data" {
   type        = string
   default     = null
   description = "Allow to add post bootstrap user data"
+}
+
+variable "access_entries" {
+  description = "Map of access entries for the EKS cluster"
+  type        = any
+  default     = {}
 }
