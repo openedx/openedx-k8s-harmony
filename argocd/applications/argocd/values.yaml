@@ -7,6 +7,9 @@ crds:
 server:
   replicas: 1
 
+  metrics:
+    enabled: true
+
   service:
     type: ClusterIP
 
@@ -24,6 +27,9 @@ server:
 repoServer:
   replicas: 1
 
+  metrics:
+    enabled: true
+
   resources:
     requests:
       cpu: 100m
@@ -31,6 +37,9 @@ repoServer:
 
 controller:
   replicas: 1
+
+  metrics:
+    enabled: true
 
   resources:
     requests:
@@ -48,9 +57,3 @@ applicationSet:
 
 notifications:
   enabled: false
-
-rbac:
-  create: true
-
-metrics:
-  enabled: true

@@ -28,7 +28,7 @@ project:
   sourceRepos:
     - https://github.com/openedx/openedx-k8s-harmony.git
     - https://argoproj.github.io/argo-helm
-    - https://ghcr.io/traefik/helm
+    - ghcr.io/traefik/helm
     - https://charts.jetstack.io
     - https://kubernetes-sigs.github.io/metrics-server/
     - https://cowboysysop.github.io/charts/
@@ -64,7 +64,8 @@ apps:
     prune: false
     selfHeal: true
     createNamespace: false
-    serverSideApply: false
+    # The ApplicationSet CRD exceeds the client-side apply annotation limit.
+    serverSideApply: true
     respectIgnoreDifferences: true
     finalizer: false
     # Admin password and the Dex client secret are applied out of band.

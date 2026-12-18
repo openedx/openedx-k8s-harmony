@@ -70,7 +70,7 @@
         {
             "description": "Do not update git branch refs used as Argo CD targetRevision",
             "matchManagers": ["argocd"],
-            "matchCurrentValue": ["main"],
+            "matchCurrentValue": "main",
             "enabled": false
         },
         {

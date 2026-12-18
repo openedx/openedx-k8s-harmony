@@ -45,4 +45,6 @@ spec:
       selfHeal: true
 
     syncOptions:
+      # The ApplicationSet CRD exceeds the client-side apply annotation limit.
+      - ServerSideApply=true
       - RespectIgnoreDifferences=true

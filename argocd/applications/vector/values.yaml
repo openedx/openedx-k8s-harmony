@@ -120,4 +120,6 @@ customConfig:
         .message = message
         .type = "tracking"
 
+  # Vector refuses to start without a sink. Set at least one, such as S3 or
+  # CloudWatch, in a cluster-specific values file.
   sinks: {}

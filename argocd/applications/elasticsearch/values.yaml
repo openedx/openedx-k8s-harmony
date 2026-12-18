@@ -4,11 +4,11 @@ masterService: "harmony-search-cluster"
 # Operators will need to add/update the following setting in each
 # of their instances by running the commands:
 # ```
-# tutor config save --set K8S_HARMONY_ENABLE_SHARED_HARMONY_SEARCH=true --set RUN_ELASTICSEARCH=false
+# tutor config save --set K8S_HARMONY_ENABLE_SHARED_SEARCH_CLUSTER=true --set RUN_ELASTICSEARCH=false
 # tutor harmony create-elasticsearch-user
 # ```
 # RUN_ELASTICSEARCH: false
-# K8S_HARMONY_ENABLE_SHARED_HARMONY_SEARCH: true
+# K8S_HARMONY_ENABLE_SHARED_SEARCH_CLUSTER: true
 
 createCert: false
 protocol: https

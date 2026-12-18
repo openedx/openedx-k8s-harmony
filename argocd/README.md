@@ -33,14 +33,18 @@ Each component has `argocd/applications/<app>/application.example.yaml`. Chart
 values and extra manifests live next to it. Copy only the apps you want to
 install.
 
-`argocd`, `traefik`, and `cert-manager` match the components the Helm chart
-enables by default. The other examples stay unused until you create an
-`application.yaml` for them.
+`traefik` and `cert-manager` match the components the Helm chart enables by
+default.
 
 In the copy:
 
 - Set `repoURL` and `targetRevision` to the git repository and revision Argo CD
   reads.
+- Add that repository to `sourceRepos` of AppProject `harmony` before syncing.
+  The shipped project does not list it, and Argo CD refuses sources that are not
+  listed. Edit your copy of `argocd/applications/argocd/projects/harmony.yaml`,
+  and point the directory source of the `argocd` Application at that copy, or
+  its next sync removes the entry again.
 - The examples use a source named `harmony` for value files in this repository,
   such as `$harmony/argocd/applications/traefik/values.yaml`. Keep that source
   to use these values. Add another `valueFiles` entry from your repository for
@@ -48,7 +52,7 @@ In the copy:
 - Directory sources exclude `application.yaml`, `application.example.yaml`, and
   `values.yaml`, so those files are not applied into the workload namespace.
 
-  Sync `argocd` manually before `cert-manager`, then `traefik`. Automated sync of
+Sync `argocd` manually before `cert-manager`, then `traefik`. Automated sync of
 the `argocd` example is off (`enabled: false`, `prune: false`, `selfHeal:
 true`), so creating that Application does not roll Argo CD. The manual sync
 adopts Helm release `argocd` and takes ownership of AppProject `harmony`.
@@ -64,7 +68,7 @@ separately.
 
 > [!NOTE]
 > This is an example setup, no need to follow the example if you have your own
-setup
+> setup.
 
 Install release `argocd` in namespace `argocd`. A different release name or
 namespace is not adopted by the `argocd` example. The values file keeps the
@@ -154,7 +158,8 @@ kubectl apply -f argocd/applications/velero/application.yaml
 | `vector` | `argocd/applications/vector/application.example.yaml` | `vector` | <!-- renovate: datasource=helm depName=vector registryUrl=https://helm.vector.dev -->`0.57.0` | `vector` |
 
 `kube-prometheus-stack` is the monitoring Application. Prometheus, Grafana, and
-Alertmanager stay in that one chart. `vector` and `headlamp` are separate
+Alertmanager stay in that one chart. Grafana is disabled in the shared values,
+so set `grafana.enabled: true` in a cluster values file to install it. `vector` and `headlamp` are separate
 Applications.
 
 The load balancer Service is `traefik` in namespace `traefik`. The ingress class
@@ -172,9 +177,9 @@ stays `traefik`.
 
 The Elasticsearch and OpenSearch certificate Secrets are generated on the first
 sync. Later syncs ignore `data` on those Secrets, so a sync does not rotate
-them. The OpenSearch chart values still mount
-`search-cluster-certificates-elasticsearch`, while the generated Secret is
-named `search-cluster-certificates-opensearch`. That matches the Helm chart.
+them. The OpenSearch Application mounts its own
+`search-cluster-certificates-opensearch` Secret, unlike the Helm chart, because
+the Elasticsearch Secret lives in another namespace.
 
 ## Cluster-specific values
 
@@ -183,12 +188,14 @@ With the catalog chart, set these in the cluster values file:
 - Let's Encrypt email: `notificationEmail`.
 - Echo host: `echoHost`. Empty accepts any host.
 - Karpenter discovery tag: `karpenterDiscovery`. Chart settings such as
-  `settings.aws` stay in a `clusterValueFile` over
+  `settings.clusterName` stay in a `clusterValueFile` over
   `argocd/applications/karpenter/values.yaml`. The Provisioner and
   AWSNodeTemplate are the same pre-1.0 APIs the Helm chart renders.
 - Velero bucket, region, and endpoint: a `clusterValueFile`. Reference a
   Secret by name. Do not put access keys in git. The shared defaults remain in
   `argocd/applications/velero/values.yaml`.
+- Vector sinks: `customConfig.sinks` in a `clusterValueFile`. The shared
+  defaults define none, and Vector does not start without one.
 
 With a copied example, set the same fields in the extras Helm `values` block
 (`acme.email`, `host`, `discovery`) or in an extra `valueFiles` entry.
